@@ -1,12 +1,26 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:pantry/blocs/search_event.dart';
 import 'package:pantry/blocs/search_state.dart';
+import 'package:pantry/core/debounce.dart';
 import 'package:pantry/data/api_failure.dart';
 import 'package:pantry/data/product_repository.dart';
 
-class SearchCubit extends Cubit<SearchState> {
-  SearchCubit(this._repository) : super(const SearchEmpty());
+EventTransformer<E> debounceRestartable<E>(Duration duration) {
+  return (events, mapper) =>
+      restartable<E>().call(debounced(events, duration), mapper);
+}
+
+class SearchBloc extends Bloc<SearchEvent, SearchState> {
+  SearchBloc(this._repository) : super(const SearchEmpty()) {
+    on<SearchTermsChanged>(
+      _onTermsChanged,
+      transformer: debounceRestartable(const Duration(milliseconds: 300)),
+    );
+    on<SearchPageRequested>(_onPageRequested, transformer: restartable());
+  }
 
   final ProductRepository _repository;
 
@@ -16,12 +30,26 @@ class SearchCubit extends Cubit<SearchState> {
 
   static final _barcodePattern = RegExp(r'^\d+$');
 
-  Future<void> changePage(int page) => search(_terms, page: page);
+  Future<void> _onTermsChanged(
+    SearchTermsChanged event,
+    Emitter<SearchState> emit,
+  ) {
+    _terms = event.terms.trim();
+    return _search(_terms, 1, emit);
+  }
 
-  Future<void> search(String text, {int page = 1}) async {
-    final terms = text.trim();
-    _terms = terms;
+  Future<void> _onPageRequested(
+    SearchPageRequested event,
+    Emitter<SearchState> emit,
+  ) {
+    return _search(_terms, event.page, emit);
+  }
 
+  Future<void> _search(
+    String terms,
+    int page,
+    Emitter<SearchState> emit,
+  ) async {
     _inFlight?.cancel('nouvelle recherche');
     _inFlight = null;
     if (terms.isEmpty) {
@@ -38,15 +66,8 @@ class SearchCubit extends Cubit<SearchState> {
       final state = _barcodePattern.hasMatch(terms)
           ? await _byBarcode(terms, cancelToken)
           : await _byTerms(terms, page, cancelToken);
-
-      if (isClosed || cancelToken != _inFlight) {
-        return;
-      }
       emit(state);
     } on ApiFailure catch (failure) {
-      if (isClosed || cancelToken != _inFlight) {
-        return;
-      }
       emit(SearchError(failure: failure));
     } on DioException catch (error) {
       if (!CancelToken.isCancel(error)) {

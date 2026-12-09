@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:pantry/blocs/search_cubit.dart';
+import 'package:pantry/blocs/search_bloc.dart';
+import 'package:pantry/blocs/search_event.dart';
 import 'package:pantry/blocs/search_state.dart';
 import 'package:pantry/data/api_failure.dart';
 import 'package:pantry/data/product_repository.dart';
@@ -30,7 +31,7 @@ class SearchPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SearchCubit(context.read<ProductRepository>()),
+      create: (context) => SearchBloc(context.read<ProductRepository>()),
       child: const _SearchView(),
     );
   }
@@ -53,7 +54,7 @@ class _SearchPageState extends State<_SearchView> {
   }
 
   void _search() {
-    unawaited(context.read<SearchCubit>().search(_controller.text));
+    context.read<SearchBloc>().add(SearchTermsChanged(_controller.text));
   }
 
   /// Ouvre le formulaire pour compléter la fiche trouvée.
@@ -94,11 +95,12 @@ class _SearchPageState extends State<_SearchView> {
               // une requête par caractère saturerait le service. Le debounce
               // qui permet la recherche au fil de la saisie est le sujet de la
               // séance 5.
+              onChanged: (_) => _search(),
               onSubmitted: (_) => _search(),
             ),
           ),
           Expanded(
-            child: BlocBuilder<SearchCubit, SearchState>(builder: _body),
+            child: BlocBuilder<SearchBloc, SearchState>(builder: _body),
           ),
         ],
       ),
@@ -123,7 +125,8 @@ class _SearchPageState extends State<_SearchView> {
       SearchData(:final page) => _Results(
         page: page,
         onTap: _completeAndAdd,
-        onPage: context.read<SearchCubit>().changePage,
+        onPage: (page) =>
+            context.read<SearchBloc>().add(SearchPageRequested(page)),
       ),
     };
   }
