@@ -1,6 +1,7 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 
 import 'package:pantry/blocs/search_event.dart';
 import 'package:pantry/blocs/search_state.dart';
@@ -23,6 +24,7 @@ import 'package:pantry/data/product_repository.dart';
 ///  - le `CancelToken` arrête la **requête**. `restartable` ne le fait pas :
 ///    le gestionnaire interrompu ne peut plus émettre, mais sa requête HTTP
 ///    continue jusqu'au bout.
+@injectable
 class SearchBloc extends Bloc<SearchEvent, SearchState> {
   SearchBloc(this._repository) : super(const SearchEmpty()) {
     on<SearchTermsChanged>(

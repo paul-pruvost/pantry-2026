@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 
 import 'package:pantry/blocs/stock_state.dart';
 import 'package:pantry/models/product.dart';
@@ -12,6 +13,7 @@ import 'package:pantry/models/product.dart';
 /// Chaque opération émet un **nouvel** état. La liste n'est jamais modifiée en
 /// place, pour la même raison qu'en séance 3 : un changement qui garde la même
 /// référence ne se voit pas.
+@injectable
 class StockCubit extends Cubit<StockState> {
   StockCubit() : super(const StockState());
 

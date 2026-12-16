@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
 
 import 'package:pantry/data/api_failure.dart';
 import 'package:pantry/data/product_dto.dart';
@@ -33,6 +34,7 @@ class ProductPage {
 /// enveloppes JSON. Les écrans manipulent des `Product` et des [ApiFailure],
 /// jamais une `Response`. La séance 6 fournit ce repository par injection, et
 /// un test peut le remplacer par un double sans toucher aux écrans.
+@lazySingleton
 class ProductRepository {
   ProductRepository(this._dio);
 
