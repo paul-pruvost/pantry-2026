@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:pantry/blocs/auth_cubit.dart';
+import 'package:pantry/blocs/auth_state.dart';
 import 'package:pantry/blocs/favorites_cubit.dart';
 import 'package:pantry/blocs/stock_cubit.dart';
 import 'package:pantry/blocs/stock_state.dart';
@@ -62,6 +66,28 @@ class _StockPageState extends State<StockPage> {
                 child: const Icon(Icons.star_outline),
               ),
             ),
+          ),
+          BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, state) {
+              if (state is AuthAuthenticated) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(state.username),
+                    IconButton(
+                      tooltip: 'Se déconnecter',
+                      icon: const Icon(Icons.logout),
+                      onPressed: () => context.read<AuthCubit>().signOut(),
+                    ),
+                  ],
+                );
+              }
+              return IconButton(
+                tooltip: 'Se connecter',
+                icon: const Icon(Icons.login),
+                onPressed: () => unawaited(context.push('/login')),
+              );
+            },
           ),
           IconButton(
             tooltip: 'Saisir un produit à la main',

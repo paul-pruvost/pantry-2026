@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
+import 'package:pantry/data/auth_interceptor.dart';
 import 'package:pantry/data/fault_injection_interceptor.dart';
 import 'package:pantry/data/offline_mocks_interceptor.dart';
 
@@ -68,5 +69,6 @@ Dio createDio() {
 @module
 abstract class NetworkModule {
   @lazySingleton
-  Dio get dio => createDio();
+  Dio dio(AuthInterceptor authInterceptor) =>
+      createDio()..interceptors.insert(0, authInterceptor);
 }
