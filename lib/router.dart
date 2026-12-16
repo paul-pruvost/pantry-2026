@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:pantry/blocs/search_bloc.dart';
 import 'package:pantry/blocs/stock_cubit.dart';
+import 'package:pantry/injection.dart';
 import 'package:pantry/models/product.dart';
 import 'package:pantry/ui/add_product_page.dart';
 import 'package:pantry/ui/product_detail_page.dart';
@@ -63,9 +65,12 @@ GoRouter createRouter() {
           ),
           GoRoute(
             path: 'search',
-            pageBuilder: (context, state) => const MaterialPage(
+            pageBuilder: (context, state) => MaterialPage(
               name: 'search',
-              child: SearchPage(),
+              child: BlocProvider(
+                create: (_) => getIt<SearchBloc>(),
+                child: const SearchPage(),
+              ),
             ),
           ),
           GoRoute(
